@@ -1,15 +1,12 @@
 import React, { useEffect, useState } from 'react'
 import { Button, Modal, Table } from 'react-bootstrap'
-import { deleteEmployeeAPI, getEmployeeAPI } from '../../Services/AllAPI'
-
-
-
+import { deleteEmployeeAPI, getEmployeeAPI, EditEmployeeAPI } from '../../Services/AllAPI'
+import { toast } from 'react-toastify'
 
 function View() {
   const [show, setShow] = useState(false)
   const handleClose = () => setShow(false)
 
-  // Store employee data for editing
   const [editEmployee, setEditEmployee] = useState({ _id: "", name: "", email: "", salary: "" })
   const [allEmployees, setAllEmployees] = useState([])
 
@@ -20,21 +17,17 @@ function View() {
   const displayEmployee = async () => {
     try {
       const result = await getEmployeeAPI()
-      console.log(result);
-      setAllEmployees(result.data)
+      if (result.status === 200) setAllEmployees(result.data)
     } catch (err) {
       console.log(err)
     }
   }
 
-  // Delete employee
   const deleteEmployee = async (id) => {
     try {
       const result = await deleteEmployeeAPI(id)
-      console.log(result);
-      
-      if (result.status==200) {
-        alert("Employee deleted successfully")
+      if (result.status === 200) {
+        toast.success("Employee deleted successfully")
         displayEmployee()
       }
     } catch (err) {
@@ -42,21 +35,18 @@ function View() {
     }
   }
 
-  // Open modal and p
   const handleShow = (emp) => {
     setEditEmployee(emp)
     setShow(true)
   }
 
-  // Update employee
   const handleUpdate = async () => {
     const { _id, name, email, salary } = editEmployee
     if (name && email && salary) {
       try {
         const result = await EditEmployeeAPI(_id, { name, email, salary })
-        console.log(result)
-        if (result.status==200) {
-          alert("Employee updated successfully")
+        if (result.status === 200) {
+          toast.success("Employee updated successfully")
           displayEmployee()
           handleClose()
         }
@@ -64,19 +54,19 @@ function View() {
         console.log(err)
       }
     } else {
-      alert("Please fill all fields")
+      toast.warning("Please fill all fields")
     }
   }
 
   return (
     <>
-      <Table striped bordered hover className='container'>
+      <Table striped bordered hover className='container mt-4'>
         <thead>
           <tr>
             <th>#</th>
             <th>Name</th>
-            <th>manager</th>
-            <th>status</th>
+            <th>Email</th>
+            <th>Salary</th>
             <th>Edit</th>
             <th>Delete</th>
           </tr>
@@ -103,11 +93,13 @@ function View() {
             ))}
           </tbody>
         ) : (
-          
-           
-              <div className="text-center">No employee details added yet</div>
-           
-         
+          <tbody>
+            <tr>
+              <td colSpan="6" className='text-center text-muted'>
+                No employee details added yet
+              </td>
+            </tr>
+          </tbody>
         )}
       </Table>
 
